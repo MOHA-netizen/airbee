@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>AIRBEE – Success</title>
+<style>
+  /* GLOBAL STYLES */
+  body {
+    margin: 0;
+    font-family: sans-serif;
+    background: #f4f4f4;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    overflow-x: hidden; /* prevent horizontal scroll from flying bee */
+  }
+
+  main {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    position: relative; /* for bee absolute positioning */
+  }
+
+  header {
+    background: #ffcc00;
+    padding: 12px 20px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+
+  .brand {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+  }
+
+  .brand img {
+    height: 40px;
+    border-radius: 50%;
+    background: #fff;
+    padding: 2px;
+  }
+
+  .brand .name {
+    font-size: 22px;
+    font-weight: 800;
+  }
+
+  /* BOX */
+  .box {
+    background: #fff;
+    padding: 40px;
+    border-radius: 20px;
+    text-align: center;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+    max-width: 400px;
+    animation: popIn 0.5s;
+    position: relative;
+    z-index: 1; /* stay above flying bee */
+  }
+
+  @keyframes popIn {
+    from { transform: scale(0.8); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+  }
+
+  /* FLYING BEE ICON */
+  .bee-icon {
+    width: 150px;  /* bigger bee */
+    height: 150px;
+    position: absolute;
+    top: 20px; /* starting height */
+    left: -170px; /* start off-screen, adjust for bigger size */
+    animation: fly 15s linear infinite; /* slower */
+    z-index: 0; /* behind box */
+  }
+
+  @keyframes fly {
+    0% { transform: translateX(0) rotate(0deg); }
+    25% { transform: translateX(300px) rotate(15deg); }
+    50% { transform: translateX(600px) rotate(-15deg); }
+    75% { transform: translateX(900px) rotate(15deg); }
+    100% { transform: translateX(100vw) rotate(0deg); }
+  }
+
+  h1 {
+    margin: 0 0 10px;
+    color: #28a745;
+  }
+
+  p {
+    color: #555;
+    font-size: 18px;
+  }
+
+  .btn {
+    display: inline-block;
+    background: #000;
+    color: #ffcc00;
+    text-decoration: none;
+    padding: 12px 25px;
+    border-radius: 30px;
+    font-weight: bold;
+    margin-top: 20px;
+    transition: 0.3s;
+  }
+
+  .btn:hover { transform: scale(1.05); }
+
+  /* FOOTER */
+  footer {
+    background: #000;
+    color: #fff;
+    text-align: center;
+    padding: 20px;
+    margin-top: auto;
+  }
+
+  footer a {
+    color: #ffcc00;
+    margin: 0 10px;
+    text-decoration: none;
+    font-weight: bold;
+    cursor: pointer;
+  }
+
+  /* LOADER */
+  .loader {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 9999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .loader .bee {
+    width: 120px;
+    height: 120px;
+    animation: spin 2s linear infinite;
+  }
+
+  .hidden { display: none; }
+
+  @keyframes spin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+
+  /* MODAL */
+  .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); justify-content: center; align-items: center; }
+  .modal.active { display: flex; }
+  .modal-content { background: #fff; padding: 20px; border-radius: 10px; max-width: 400px; width: 90%; }
+</style>
+
+<script>
+  function showLoader(cb){
+    var l=document.getElementById('loader');
+    l.classList.remove('hidden');
+    setTimeout(()=>{ l.classList.add('hidden'); if(cb) cb(); }, 400);
+  }
+
+  function navigateTo(page){ showLoader(()=>{ window.location.href=page; }); }
+  function goBack(){ window.history.back(); }
+  function goHome(){ navigateTo('index.html'); }
+  function openModal(c){ document.getElementById('modalContent').innerHTML=c; document.getElementById('modal').classList.add('active'); }
+  function closeModal(){ document.getElementById('modal').classList.remove('active'); }
+
+  window.onload=function(){
+    setTimeout(()=>{ document.getElementById('loader').classList.add('hidden'); },400);
+  };
+</script>
+</head>
+<body>
+
+<!-- LOADER -->
+<div id="loader" class="loader hidden">
+  <img src="Logo.png" class="bee" alt="Bee">
+</div>
+
+<header>
+  <div class="brand">
+    <img src="Logo.png" alt="Logo">
+    <div class="name">AIRBEE</div>
+  </div>
+</header>
+
+<main>
+  <img src="1.png" class="bee-icon" alt="Flying Bee">
+  <div class="box">
+    <h1>Order Confirmed!</h1>
+    <p>Your drone is taking off! 🚁</p>
+    <p>Estimated time: 5-10 mins</p>
+    <a href="index.html" class="btn">Back to Home</a>
+  </div>
+</main>
+
+<!-- MODAL -->
+<div id="modal" class="modal" onclick="closeModal()">
+  <div class="modal-content" onclick="event.stopPropagation()">
+    <span onclick="closeModal()" style="float:right;cursor:pointer">×</span>
+    <div id="modalContent"></div>
+  </div>
+</div>
+
+<footer>
+  <a onclick="openModal('<h3>Support</h3><p>Call 800-AIRBEE</p>')">Support</a>
+  <a onclick="openModal('<h3>Contact</h3><p>info@airbee.om</p>')">Contact Us</a>
+  <a onclick="openModal('<h3>About</h3><p>Oman\'s First Drone Delivery</p>')">About Us</a>
+</footer>
+
+</body>
+</html>

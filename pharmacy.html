@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>AIRBEE – Pharmacy</title>
+<style>
+  body{margin:0;font-family:sans-serif;background:#f4f4f4;display:flex;flex-direction:column;min-height:100vh}
+  main{flex:1;padding:20px}
+  header{background:#ffcc00;padding:12px 20px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:100}
+  .brand{display:flex;gap:10px;align-items:center;cursor:pointer}
+  .brand img{height:40px;border-radius:50%;background:#fff;padding:2px}
+  .brand .name{font-size:22px;font-weight:800}
+  .cart-btn{position:relative;background:#000;color:#fff;border:none;border-radius:20px;padding:8px 15px;font-weight:bold;cursor:pointer}
+  .cart-count{position:absolute;top:-5px;right:-5px;background:#ff3b30;border-radius:50%;width:18px;height:18px;font-size:11px;display:flex;align-items:center;justify-content:center}
+  
+  .nav-bar{background:#fff;padding:10px 20px;border-bottom:1px solid #ccc;display:flex;gap:10px}
+  .nav-btn{padding:8px 16px;border:none;border-radius:6px;cursor:pointer;font-weight:bold;background:#eee;transition:0.2s}
+  .nav-btn:hover{background:#ddd}
+  .nav-btn.home{background:#000;color:#ffcc00}
+
+  .options{display:flex;gap:20px;justify-content:center;margin-top:20px;flex-wrap:wrap}
+  .option-card{background:#fff;padding:25px;border-radius:15px;text-align:center;cursor:pointer;box-shadow:0 4px 10px rgba(0,0,0,0.1);width:200px;transition:0.3s}
+  .option-card:hover{transform:translateY(-5px)}
+  .option-card img{width:60px;margin-bottom:10px}
+
+  .products{display:none;grid-template-columns:repeat(auto-fill, minmax(200px, 1fr));gap:20px;max-width:1000px;margin:30px auto}
+  .products.active{display:grid}
+  .product{background:#fff;border-radius:15px;overflow:hidden;box-shadow:0 4px 10px rgba(0,0,0,0.05)}
+  .product img{width:100%;height:150px;object-fit:contain;padding:10px;box-sizing:border-box}
+  .pbody{padding:15px;text-align:center}
+  .add-btn{width:100%;background:#ffcc00;border:none;padding:10px;border-radius:8px;font-weight:bold;cursor:pointer}
+
+  .moh-form{display:none;background:#fff;padding:30px;border-radius:15px;max-width:400px;margin:30px auto;text-align:center;box-shadow:0 4px 10px rgba(0,0,0,0.1)}
+  .moh-form.active{display:block}
+  .moh-form input{width:100%;padding:10px;margin:15px 0;border-radius:5px;border:1px solid #ccc;box-sizing:border-box}
+  .moh-form button{width:100%;background:#000;color:#fff;border:none;padding:12px;border-radius:8px;font-weight:bold;cursor:pointer}
+
+  .loader{position:fixed;top:0;left:0;width:100%;height:100%;background:#fff;z-index:9999;display:flex;align-items:center;justify-content:center}
+  .loader.hidden{opacity:0;pointer-events:none;transition:0.5s}
+  .spinner{position:relative;width:80px;height:80px}
+  .ring{position:absolute;width:100%;height:100%;border:4px solid #eee;border-top:4px solid #ffcc00;border-radius:50%;animation:spin 1s linear infinite}
+  .bee{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:40px;animation:pulse 1.5s infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  @keyframes pulse{0%,100%{transform:translate(-50%,-50%) scale(1)} 50%{transform:translate(-50%,-50%) scale(1.1)}}
+
+  footer{background:#000;color:#fff;text-align:center;padding:20px;margin-top:auto}
+  footer a{color:#ffcc00;margin:0 10px;text-decoration:none;font-weight:bold;cursor:pointer}
+  .modal{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.5);z-index:10000;align-items:center;justify-content:center}
+  .modal.active{display:flex}
+  .modal-content{background:#fff;padding:20px;border-radius:10px;width:90%;max-width:400px;text-align:center}
+</style>
+<script>
+  var cart = JSON.parse(localStorage.getItem('cart')) || [];
+  function updateCartBadge(){ var c=cart.reduce((a,b)=>a+b.qty,0); var el=document.getElementById("cartCount"); if(el) el.innerText=c; }
+  function addToCart(name, price){
+    var item = cart.find(i=>i.name===name);
+    if(item) item.qty++; else cart.push({name:name, price:price, qty:1});
+    localStorage.setItem('cart', JSON.stringify(cart));
+    updateCartBadge();
+    alert(name + " added!");
+  }
+  function showLoader(cb){ var l=document.getElementById('loader'); l.classList.remove('hidden'); setTimeout(()=>{ l.classList.add('hidden'); if(cb) cb(); }, 400); } // تغيير الوقت
+  function navigateTo(page){ showLoader(()=>{ try { window.location.href=page; } catch(e) { console.error('Navigation failed'); } }); }
+  function goBack(){ try { window.history.back(); } catch(e) { console.error('Back navigation failed'); } }
+  function goHome(){ navigateTo('index.html'); }
+  function openModal(c){ document.getElementById('modalContent').innerHTML=c; document.getElementById('modal').classList.add('active'); }
+  function closeModal(){ document.getElementById('modal').classList.remove('active'); }
+
+  function showPrivate(){
+    document.getElementById('privateList').classList.add('active');
+    document.getElementById('mohForm').classList.remove('active');
+    document.getElementById('mohList').classList.remove('active');
+  }
+  function showMOH(){
+    document.getElementById('privateList').classList.remove('active');
+    document.getElementById('mohForm').classList.add('active');
+    document.getElementById('mohList').classList.remove('active');
+  }
+  function checkID(){
+    var id = document.getElementById('civilid').value;
+    if(id.length===8 && !isNaN(id)){
+      document.getElementById('mohForm').classList.remove('active');
+      document.getElementById('mohList').classList.add('active');
+    } else {
+      alert("Invalid Civil ID (Must be 8 digits)");
+    }
+  }
+
+  window.onload=function(){ setTimeout(()=>{ document.getElementById('loader').classList.add('hidden'); },400); updateCartBadge(); }; // تغيير الوقت
+</script>
+</head>
+<body>
+<div id="loader" class="loader"><div class="spinner"><div class="ring"></div><img src="1.png" class="bee" alt="Bee"></div></div>
+
+<header>
+  <div class="brand" onclick="goHome()">
+    <img src="Logo.png" alt="Logo"> 
+    <div class="name">AIRBEE</div>
+  </div>
+  <button class="cart-btn" onclick="navigateTo('checkout.html')">🛒 <span id="cartCount" class="cart-count">0</span></button>
+</header>
+
+<div class="nav-bar">
+  <button class="nav-btn" onclick="goBack()">← Back</button>
+  <button class="nav-btn home" onclick="goHome()">🏠 Home</button>
+</div>
+
+<main>
+  <h2 style="text-align:center">Pharmacy Service</h2>
+  <div class="options">
+    <div class="option-card" onclick="showPrivate()">
+      <img src="pr clnc.png" alt="Private"> 
+      <h3>Private Pharmacy</h3>
+    </div>
+    <div class="option-card" onclick="showMOH()">
+      <img src="mh clnc.png" alt="MOH"> 
+      <h3>Ministry of Health</h3>
+    </div>
+  </div>
+
+  <div id="privateList" class="products">
+    <div class="product"><img src="https://bf1af2.akinoncloudcdn.com/products/2025/10/14/73176/4220bd3c-c0df-420c-b638-f9c73663c79f_size3840_cropCenter.jpg" alt="Panadol"><div class="pbody"><h4>Panadol</h4><p>1.200 OMR</p><button class="add-btn" onclick="addToCart('Panadol',1.2)">Add to Cart</button></div></div>
+    <div class="product"><img src="https://m.media-amazon.com/images/I/81SYefJfdYL._AC_SL1000__.jpg" alt="Vitamin C"><div class="pbody"><h4>Vitamin C</h4><p>2.500 OMR</p><button class="add-btn" onclick="addToCart('Vitamin C',2.5)">Add to Cart</button></div></div>
+    <div class="product"><img src="https://images-na.ssl-images-amazon.com/images/I/71I3x4GggrL.jpg" alt="Syrup"><div class="pbody"><h4>Cough Syrup</h4><p>1.800 OMR</p><button class="add-btn" onclick="addToCart('Cough Syrup',1.8)">Add to Cart</button></div></div>
+    <div class="product"><img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQB16TI7bXVNHm_lvArpkqz4eBVxp387Guotw&s" alt="Bandages"><div class="pbody"><h4>Bandages</h4><p>0.500 OMR</p><button class="add-btn" onclick="addToCart('Bandages',0.5)">Add to Cart</button></div></div>
+    <div class="product"><img src="https://media.istockphoto.com/id/1372350278/photo/hand-sanitizer.jpg?s=612x612&w=0&k=20&c=WVG34qN3_Rxd5jborLJR7mPL9_DaYlL-nhDoGp8_An4=" alt="Sanitizer"><div class="pbody"><h4>Sanitizer</h4><p>1.000 OMR</p><button class="add-btn" onclick="addToCart('Sanitizer',1.0)">Add to Cart</button></div></div>
+  </div>
+
+  <div id="mohForm" class="moh-form">
+    <h3>Enter Civil ID</h3>
+    <input type="text" id="civilid" maxlength="8" placeholder="e.g. 12345678">
+    <button onclick="checkID()">Check Prescription</button>
+  </div>
+
+  <div id="mohList" class="products">
+    <div class="product"><img src="https://res.cloudinary.com/zava-www-uk/image/upload/a_exif,f_auto,e_sharpen:100,c_fit,w_800,h_600,fl_lossy/v1715854391/sd/uk/services-setup/diabetes/metformin/m5e3khw7i836xo0fl1ct.png"><div class="pbody"><h4>Metformin</h4><p>0.000 OMR (MOH)</p><button class="add-btn" onclick="addToCart('Metformin (MOH)',0)">Order</button></div></div>
+    <div class="product"><img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSwScaEK6VjIEz1fuyYftxw2hku21xRUvzVIg&s"><div class="pbody"><h4>Atorvastatin</h4><p>0.000 OMR (MOH)</p><button class="add-btn" onclick="addToCart('Atorvastatin (MOH)',0)">Order</button></div></div>
+    <div class="product"><img src="https://lirp.cdn-website.com/69c0b277/dms3rep/multi/opt/Amlodipine+Tablet+-+Uses-+Side+Effects-+Composition-+Dosage+and+Price-1920w.jpg"><div class="pbody"><h4>Amlodipine</h4><p>0.000 OMR (MOH)</p><button class="add-btn" onclick="addToCart('Amlodipine (MOH)',0)">Order</button></div></div>
+  </div>
+</main>
+
+<div id="modal" class="modal" onclick="closeModal()"><div class="modal-content" onclick="event.stopPropagation()"><span onclick="closeModal()" style="float:right;cursor:pointer">×</span><div id="modalContent"></div></div></div>
+<footer>
+  <a onclick="openModal('<h3>Support</h3><p>Call 800-AIRBEE</p>')">Support</a>
+  <a onclick="openModal('<h3>Contact</h3><p>info@airbee.om</p>')">Contact Us</a>
+  <a onclick="openModal('<h3>About</h3><p>Oman\'s First Drone Delivery</p>')">About Us</a>
+</footer>
+</body>
+</html>

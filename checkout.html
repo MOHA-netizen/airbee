@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>AIRBEE – Checkout</title>
+<style>
+  body{margin:0;font-family:sans-serif;background:#f4f4f4}
+  header{background:#ffcc00;padding:12px 20px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:1000}
+  .brand{display:flex;align-items:center;gap:10px;cursor:pointer}
+  .brand img{height:42px;border-radius:50%;background:#fff;padding:2px}
+  .brand .name{font-size:22px;font-weight:800}
+
+  /* NAV BAR */
+  .nav-bar{background:#fff;padding:10px 20px;display:flex;gap:10px;border-bottom:1px solid #ddd}
+  .nav-btn{background:#eee;border:none;padding:8px 15px;border-radius:8px;font-weight:600;cursor:pointer}
+  .nav-btn.home-btn{background:#000;color:#ffcc00}
+
+  .panel{background:#fff;border-radius:14px;padding:20px;box-shadow:0 4px 10px rgba(0,0,0,.08);max-width:700px;margin:30px auto}
+  table{width:100%;border-collapse:collapse;margin-bottom:20px}
+  th,td{padding:12px;border-bottom:1px solid #eee;text-align:left}
+  .btn-delete{background:#ff4d4d;color:white;border:none;padding:6px 12px;border-radius:5px;cursor:pointer}
+  .totalrow{display:flex;justify-content:space-between;font-weight:800;font-size:20px;border-top:2px solid #ffcc00;padding-top:10px;margin-bottom:20px}
+
+  .payment-method{background:#f9f9f9;padding:15px;border-radius:10px;margin-top:20px}
+
+  .card-form{display:none;margin-top:15px}
+  .card-form input{width:100%;padding:10px;margin:6px 0;border-radius:8px;border:1px solid #ccc}
+
+  .apple-box{display:none;margin-top:15px;background:#000;color:#fff;padding:15px;border-radius:12px;text-align:center;font-weight:700}
+
+  .btn-pay{width:100%;background:#000;color:#ffcc00;border:none;border-radius:10px;padding:15px;font-size:18px;font-weight:800;cursor:pointer;margin-top:20px}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand" onclick="goHome()">
+    <img src="logo.png" alt="Logo">
+    <div class="name">AIRBEE</div>
+  </div>
+</header>
+
+<div class="nav-bar">
+  <button class="nav-btn" onclick="goBack()">← Back</button>
+  <button class="nav-btn home-btn" onclick="goHome()">🏠 Home</button>
+</div>
+
+<div class="panel">
+  <h2>Checkout Details</h2>
+
+  <table>
+    <thead>
+      <tr><th>Item</th><th>Price</th><th>Qty</th><th>Subtotal</th><th>Action</th></tr>
+    </thead>
+    <tbody id="cartBody"></tbody>
+  </table>
+
+  <div class="totalrow">
+    <span>Total</span>
+    <span id="totalPrice">0.000 OMR</span>
+  </div>
+
+  <div class="payment-method">
+    <h3>Choose Payment</h3>
+
+    <label>
+      <input type="radio" name="pay" checked onclick="showCard()"> Visa / MasterCard
+    </label><br><br>
+
+    <label>
+      <input type="radio" name="pay" onclick="showApple()"> Apple Pay 
+    </label>
+
+    <!-- CARD FORM -->
+    <div id="cardForm" class="card-form">
+      <input type="text" placeholder="Card Number">
+      <input type="text" placeholder="Card Holder Name">
+      <input type="text" placeholder="MM / YY">
+      <input type="text" placeholder="CVV">
+    </div>
+
+    <!-- APPLE PAY -->
+    <div id="appleBox" class="apple-box">
+       Pay will be completed using your Apple device securely
+    </div>
+
+  </div>
+
+  <button class="btn-pay" onclick="confirmPayment()">Pay Now</button>
+</div>
+
+<script>
+  let cart = JSON.parse(localStorage.getItem('cart')) || [];
+
+  function render() {
+    const tbody = document.getElementById('cartBody');
+    let total = 0;
+    tbody.innerHTML = '';
+    cart.forEach((item, index) => {
+      let sub = item.price * item.qty;
+      total += sub;
+      tbody.innerHTML += `
+        <tr>
+          <td>${item.name}</td>
+          <td>${item.price.toFixed(3)}</td>
+          <td>${item.qty}</td>
+          <td>${sub.toFixed(3)} OMR</td>
+          <td><button class="btn-delete" onclick="removeItem(${index})">Delete</button></td>
+        </tr>`;
+    });
+    document.getElementById('totalPrice').innerText = total.toFixed(3) + " OMR";
+  }
+
+  function removeItem(index) {
+    cart.splice(index, 1);
+    localStorage.setItem('cart', JSON.stringify(cart));
+    render();
+  }
+
+  function confirmPayment() {
+    if(cart.length === 0) return alert("Cart is empty!");
+    window.location.href = 'login.html';
+  }
+
+  function goBack(){ window.history.back(); }
+  function goHome(){ window.location.href = 'index.html'; }
+
+  function showCard(){
+    document.getElementById('cardForm').style.display = 'block';
+    document.getElementById('appleBox').style.display = 'none';
+  }
+
+  function showApple(){
+    document.getElementById('cardForm').style.display = 'none';
+    document.getElementById('appleBox').style.display = 'block';
+  }
+
+  window.onload = render;
+</script>
+</body>
+</html>

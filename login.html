@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>AIRBEE – Login</title>
+<style>
+  body{margin:0;font-family:sans-serif;background:#f4f4f4;display:flex;justify-content:center;align-items:center;height:100vh}
+  .login-card{background:#fff;padding:30px;border-radius:15px;box-shadow:0 5px 15px rgba(0,0,0,0.1);width:340px;text-align:center}
+  .login-card.shake{animation:shake 0.3s}
+  @keyframes shake{
+    0%{transform:translateX(0)}
+    25%{transform:translateX(-5px)}
+    50%{transform:translateX(5px)}
+    75%{transform:translateX(-5px)}
+    100%{transform:translateX(0)}
+  }
+  .login-card img{width:70px;border-radius:50%;margin-bottom:15px;background:#ffcc00;padding:5px}
+  input{width:100%;padding:12px;margin:10px 0;border:1px solid #ddd;border-radius:8px;box-sizing:border-box}
+  .btn-submit{width:100%;background:#ffcc00;border:none;padding:12px;font-weight:bold;border-radius:8px;cursor:pointer;font-size:16px}
+  .signup-link{display:block;margin-top:5px;color:#007bff;text-decoration:underline;cursor:pointer;font-size:14px;text-align:left}
+</style>
+</head>
+<body>
+
+<div class="login-card" id="card">
+  <img src="logo.png" alt="Logo">
+  <h2>Login</h2>
+  <p>To complete your order, please sign in</p>
+
+  <input id="email" type="text" placeholder="Email or Phone">
+  <input id="pass" type="password" placeholder="Password">
+
+  <span class="signup-link" onclick="goSignup()">Sign up</span>
+
+  <button class="btn-submit" onclick="finish()">Confirm</button>
+</div>
+
+<script>
+  function finish(){
+    var e = document.getElementById('email').value.trim();
+    var p = document.getElementById('pass').value.trim();
+
+    if(e === "" || p === ""){
+      shake();
+      alert("Please enter email and password");
+      return;
+    }
+
+    window.location.href = 'location.html';
+  }
+
+  function goSignup(){
+    window.location.href = 'signup.html';
+  }
+
+  function shake(){
+    var c = document.getElementById('card');
+    c.classList.add('shake');
+    setTimeout(()=>c.classList.remove('shake'),300);
+  }
+</script>
+</body>
+</html>

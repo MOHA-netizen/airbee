@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>AIRBEE – Noor Al Khaleej</title>
+<style>
+  body{margin:0;font-family:sans-serif;background:#f4f4f4;display:flex;flex-direction:column;min-height:100vh}
+  main{flex:1;padding:20px}
+  header{background:#ffcc00;padding:12px 20px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:100}
+  .brand{display:flex;gap:10px;align-items:center;cursor:pointer}
+  .brand img{height:40px;border-radius:50%;background:#fff;padding:2px}
+  .brand .name{font-size:22px;font-weight:800}
+  .cart-btn{position:relative;background:#000;color:#fff;border:none;border-radius:20px;padding:8px 15px;font-weight:bold;cursor:pointer}
+  .cart-count{position:absolute;top:-5px;right:-5px;background:#ff3b30;border-radius:50%;width:18px;height:18px;font-size:11px;display:flex;align-items:center;justify-content:center}
+  
+  .nav-bar{background:#fff;padding:10px 20px;border-bottom:1px solid #ccc;display:flex;gap:10px}
+  .nav-btn{padding:8px 16px;border:none;border-radius:6px;cursor:pointer;font-weight:bold;background:#eee;transition:0.2s}
+  .nav-btn:hover{background:#ddd}
+  .nav-btn.home{background:#000;color:#ffcc00}
+
+  .banner{
+  width:100%;
+  height:auto;
+  max-height:300px;
+  object-fit:contain;
+  background:#fff;
+}
+
+
+  .products{display:grid;grid-template-columns:repeat(auto-fill, minmax(250px, 1fr));gap:20px;max-width:1200px;margin:20px auto}
+  .product{background:#fff;border-radius:15px;overflow:hidden;box-shadow:0 4px 10px rgba(0,0,0,0.1);transition:transform 0.3s}
+  .product:hover{transform:translateY(-5px)}
+  .product img{width:100%;height:180px;object-fit:cover}
+  .pbody{padding:15px;text-align:center}
+  .price{color:#d32f2f;font-weight:bold;font-size:18px;margin:10px 0}
+  .add-btn{width:100%;background:#ffcc00;border:none;padding:10px;border-radius:8px;font-weight:bold;cursor:pointer}
+  .add-btn:hover{background:#e6b800}
+
+  .loader{position:fixed;top:0;left:0;width:100%;height:100%;background:#fff;z-index:9999;display:flex;align-items:center;justify-content:center}
+  .loader.hidden{opacity:0;pointer-events:none;transition:0.5s}
+  .spinner{position:relative;width:80px;height:80px}
+  .ring{position:absolute;width:100%;height:100%;border:4px solid #eee;border-top:4px solid #ffcc00;border-radius:50%;animation:spin 1s linear infinite}
+  .bee{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:40px;animation:pulse 1.5s infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  @keyframes pulse{0%,100%{transform:translate(-50%,-50%) scale(1)} 50%{transform:translate(-50%,-50%) scale(1.1)}}
+
+  footer{background:#000;color:#fff;text-align:center;padding:20px;margin-top:auto}
+  footer a{color:#ffcc00;margin:0 10px;text-decoration:none;font-weight:bold;cursor:pointer}
+  .modal{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.5);z-index:10000;align-items:center;justify-content:center}
+  .modal.active{display:flex}
+  .modal-content{background:#fff;padding:20px;border-radius:10px;width:90%;max-width:400px;text-align:center}
+</style>
+<script>
+  var cart = JSON.parse(localStorage.getItem('cart')) || [];
+  function updateCartBadge(){ var c=cart.reduce((a,b)=>a+b.qty,0); var el=document.getElementById("cartCount"); if(el) el.innerText=c; }
+  function addToCart(name, price){
+    var item = cart.find(i=>i.name===name);
+    if(item) item.qty++; else cart.push({name:name, price:price, qty:1});
+    localStorage.setItem('cart', JSON.stringify(cart));
+    updateCartBadge();
+    alert(name + " added to cart!");
+  }
+  function showLoader(cb){ var l=document.getElementById('loader'); l.classList.remove('hidden'); setTimeout(()=>{ l.classList.add('hidden'); if(cb) cb(); }, 400); } // تغيير الوقت
+  function navigateTo(page){ showLoader(()=>{ try { window.location.href=page; } catch(e) { console.error('Navigation failed'); } }); }
+  function goBack(){ try { window.history.back(); } catch(e) { console.error('Back navigation failed'); } }
+  function goHome(){ navigateTo('index.html'); }
+  function openModal(c){ document.getElementById('modalContent').innerHTML=c; document.getElementById('modal').classList.add('active'); }
+  function closeModal(){ document.getElementById('modal').classList.remove('active'); }
+  window.onload=function(){ setTimeout(()=>{ document.getElementById('loader').classList.add('hidden'); },400); updateCartBadge(); }; // تغيير الوقت
+</script>
+</head>
+<body>
+<div id="loader" class="loader"><div class="spinner"><div class="ring"></div><img src="1.png" class="bee" alt="Bee"></div></div> 
+
+<header>
+  <div class="brand" onclick="goHome()">
+    <img src="Logo.png" alt="Logo"> 
+    <div class="name">AIRBEE</div>
+  </div>
+  <button class="cart-btn" onclick="navigateTo('checkout.html')">🛒 <span id="cartCount" class="cart-count">0</span></button>
+</header>
+
+<div class="nav-bar">
+  <button class="nav-btn" onclick="goBack()">← Back</button>
+  <button class="nav-btn home" onclick="goHome()">🏠 Home</button>
+</div>
+
+<img src="noor banner.png" class="banner" alt="Noor Banner"> 
+
+<main>
+  <h2 style="text-align:center">Noor Al Khaleej Menu</h2>
+  <div class="products">
+    <div class="product"><img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTYC2hoPjOLwXVP-JbLHnC2O1HqDQzJpclfFQ&s" alt="Beef Shawarma"><div class="pbody"><h4>Beef Shawarma Plate</h4><p class="price">1.200 OMR</p><button class="add-btn" onclick="addToCart('Beef Shawarma Plate',1.2)">Add to Cart</button></div></div>
+    <div class="product"><img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS6RmApTWSBaikzvWA_URRdDAh1TjXbbpW8nA&s" alt="Chicken Shawarma"><div class="pbody"><h4>Chicken Shawarma</h4><p class="price">1.000 OMR</p><button class="add-btn" onclick="addToCart('Chicken Shawarma',1.0)">Add to Cart</button></div></div>
+    <div class="product"><img src="https://cleavermeatsltd.co.uk/images/products/271/small/1727106152-097762500.webp" alt="Mixed Grill"><div class="pbody"><h4>Mixed Grill</h4><p class="price">3.500 OMR</p><button class="add-btn" onclick="addToCart('Mixed Grill',3.5)">Add to Cart</button></div></div>
+    <div class="product"><img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQW50_8noBvHPSq9tK4JmWikhSupSNoFfUp8A&s" alt="Avocado Juice"><div class="pbody"><h4>Fresh Juice</h4><p class="price">0.800 OMR</p><button class="add-btn" onclick="addToCart('Fresh Juice',0.8)">Add to Cart</button></div></div>
+    <div class="product"><img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTUDxkxU3TkNwSNPzHHftUfPMF20ugkhmbuRw&s" alt="Falafel"><div class="pbody"><h4>Falafel Plate</h4><p class="price">1.000 OMR</p><button class="add-btn" onclick="addToCart('Falafel Plate',1.0)">Add to Cart</button></div></div>
+    <div class="product"><img src="https://www.themediterraneandish.com/wp-content/uploads/2024/05/TMD-Hummus-Leads-02-Horizontal.jpg" alt="Hummus"><div class="pbody"><h4>Hummus</h4><p class="price">0.600 OMR</p><button class="add-btn" onclick="addToCart('Hummus',0.6)">Add to Cart</button></div></div>
+  </div>
+</main>
+
+<div id="modal" class="modal" onclick="closeModal()"><div class="modal-content" onclick="event.stopPropagation()"><span onclick="closeModal()" style="float:right;cursor:pointer">×</span><div id="modalContent"></div></div></div>
+<footer>
+  <a onclick="openModal('<h3>Support</h3><p>Call 800-AIRBEE</p>')">Support</a>
+  <a onclick="openModal('<h3>Contact</h3><p>info@airbee.om</p>')">Contact Us</a>
+  <a onclick="openModal('<h3>About</h3><p>Oman\'s First Drone Delivery</p>')">About Us</a>
+</footer>
+</body>
+</html>

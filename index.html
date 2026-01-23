@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>AIRBEE – Home</title>
+<style>
+  /* GLOBAL STYLES */
+  body { margin:0; font-family:'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background:#f4f4f4; display:flex; flex-direction:column; min-height:100vh; }
+  main { flex:1; padding:20px; } /* Pushes footer to bottom */
+  
+  /* HEADER */
+  header { background:#ffcc00; padding:12px 20px; display:flex; align-items:center; justify-content:space-between; position:sticky; top:0; z-index:1000; box-shadow:0 2px 5px rgba(0,0,0,0.1); }
+  .brand { display:flex; align-items:center; gap:10px; cursor:pointer; }
+  .brand img { height:40px; width:40px; border-radius:50%; background:#fff; padding:2px; object-fit:contain; }
+  .brand .name { font-size:24px; font-weight:800; letter-spacing:0.5px; }
+  .cart-btn { position:relative; background:#000; color:#fff; border:none; border-radius:30px; padding:10px 16px; cursor:pointer; font-weight:bold; transition:transform 0.2s; }
+  .cart-btn:hover { transform:scale(1.05); }
+  .cart-count { position:absolute; top:-5px; right:-5px; background:#ff3b30; color:#fff; border-radius:50%; width:20px; height:20px; display:flex; align-items:center; justify-content:center; font-size:11px; font-weight:bold; }
+
+  /* NAV BAR (Global) */
+  .nav-bar { background:#fff; padding:10px 20px; display:flex; gap:10px; border-bottom:1px solid #ddd; }
+  .nav-btn { background:#eee; border:none; padding:8px 15px; border-radius:8px; font-weight:600; cursor:pointer; display:flex; align-items:center; gap:5px; transition:0.2s; color:#333; }
+  .nav-btn:hover { background:#ddd; }
+  .nav-btn.home-btn { background:#000; color:#ffcc00; }
+
+  
+  .hero { text-align:center; padding:30px 20px; }
+  .hero h1 { font-size:32px; margin-bottom:10px; }
+  .cards { display:flex; gap:20px; justify-content:center; flex-wrap:wrap; margin-top:30px; }
+  .card { width:280px; background:#fff; border-radius:15px; padding:30px 20px; text-align:center; cursor:pointer; box-shadow:0 5px 15px rgba(0,0,0,0.08); transition:transform 0.3s ease; }
+  .card:hover { transform:translateY(-10px); box-shadow:0 10px 20px rgba(0,0,0,0.12); }
+  .card img {
+  width:120px;
+  height:120px;
+  object-fit:contain;
+  margin-bottom:20px;
+  transition:transform 0.3s ease;
+}
+
+.card:hover img {
+  transform:scale(1.08);
+}
+
+  .card h3 { font-size:20px; margin:0; color:#333; }
+
+
+  .loader { position:fixed; top:0; left:0; width:100%; height:100%; background:#fff; z-index:9999; display:flex; align-items:center; justify-content:center; }
+  .loader.hidden { opacity:0; pointer-events:none; transition:opacity 0.5s ease; }
+  .spinner-container { position:relative; width:100px; height:100px; display:flex; align-items:center; justify-content:center; }
+  .spinner-ring { position:absolute; width:100%; height:100%; border:5px solid #f3f3f3; border-top:5px solid #ffcc00; border-radius:50%; animation:spin 1s linear infinite; }
+  .loader-bee { width:50px; height:50px; object-fit:contain; animation:pulse 1.5s ease-in-out infinite; }
+  @keyframes spin { 0% { transform:rotate(0deg); } 100% { transform:rotate(360deg); } }
+  @keyframes pulse { 0% { transform:scale(0.9); } 50% { transform:scale(1.1); } 100% { transform:scale(0.9); } }
+
+  /* FOOTER */
+  footer { background:#000; color:#fff; text-align:center; padding:20px; margin-top:auto; }
+  footer a { color:#ffcc00; text-decoration:none; margin:0 15px; font-weight:bold; cursor:pointer; transition:color 0.2s; }
+  footer a:hover { color:#fff; text-decoration:underline; }
+
+  
+  .modal { display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.6); z-index:10000; align-items:center; justify-content:center; }
+  .modal.active { display:flex; }
+  .modal-content { background:#fff; padding:25px; border-radius:12px; width:90%; max-width:400px; text-align:center; position:relative; animation:slideUp 0.3s ease; }
+  @keyframes slideUp { from { transform:translateY(20px); opacity:0; } to { transform:translateY(0); opacity:1; } }
+
+  /* RESPONSIVE */
+  @media (max-width: 600px) {
+    .cards { flex-direction:column; align-items:center; }
+    .card { width:100%; max-width:320px; }
+  }
+  
+</style>
+<script>
+  var cart = JSON.parse(localStorage.getItem('cart')) || [];
+  function updateCartBadge(){
+    var count = cart.reduce((acc, item) => acc + item.qty, 0);
+    var badge = document.getElementById("cartCount");
+    if(badge) badge.innerText = count;
+  }
+  function showLoader(cb){
+    var l = document.getElementById('loader');
+    l.classList.remove('hidden');
+    setTimeout(function(){ l.classList.add('hidden'); if(cb) cb(); }, 400); 
+  }
+  function goBack() { 
+    try { window.history.back(); } catch(e) { console.error('Back navigation failed'); }
+  }
+  function goHome() { 
+    try { navigateTo('index.html'); } catch(e) { console.error('Home navigation failed'); }
+  }
+  function navigateTo(page){ 
+    showLoader(function(){ 
+      try { window.location.href = page; } catch(e) { console.error('Navigation failed'); }
+    }); 
+  }
+  function openModal(c){ document.getElementById('modalContent').innerHTML = c; document.getElementById('modal').classList.add('active'); }
+  function closeModal(){ document.getElementById('modal').classList.remove('active'); }
+  window.onload = function(){ setTimeout(function(){ document.getElementById('loader').classList.add('hidden'); }, 400); updateCartBadge(); }; // تغيير الوقت
+</script>
+</head>
+<body>
+
+
+<div id="loader" class="loader">
+  <div class="spinner-container">
+    <div class="spinner-ring"></div>
+    <img src="logo.png" class="loader-bee" alt="Bee"> 
+  </div>
+</div>
+
+<header>
+  <div class="brand" onclick="goHome()">
+    <img src="logo.png" alt="Logo"> 
+    <div class="name">AIRBEE</div>
+  </div>
+  <button class="cart-btn" onclick="navigateTo('checkout.html')">🛒 <span id="cartCount" class="cart-count">0</span></button>
+</header>
+
+<div class="nav-bar">
+  <button class="nav-btn" onclick="goBack()">← Back</button>
+  <button class="nav-btn home-btn" onclick="goHome()">🏠 Home</button>
+</div>
+
+<main>
+  <div class="hero">
+    <h1>Smart Drone Delivery</h1>
+    <p>Faster than the speed of sound 🚁⚡</p>
+    
+    <div class="cards">
+      <div class="card" onclick="navigateTo('restaurants.html')">
+        <img src="restaurant.png" alt="Restaurants"> 
+        <h3>Restaurants</h3>
+      </div>
+      <div class="card" onclick="navigateTo('market.html')">
+        <img src="market.png" alt="Hypermarket"> 
+        <h3>Hypermarket</h3>
+      </div>
+      <div class="card" onclick="navigateTo('pharmacy.html')">
+        <img src="pharmacy.png" alt="Pharmacy"> 
+        <h3>Pharmacy</h3>
+      </div>
+    </div>
+  </div>
+</main>
+
+<div id="modal" class="modal" onclick="closeModal()">
+  <div class="modal-content" onclick="event.stopPropagation()">
+    <span style="position:absolute;top:10px;right:15px;cursor:pointer;font-size:20px" onclick="closeModal()">×</span>
+    <div id="modalContent"></div>
+  </div>
+</div>
+
+<footer>
+  <a onclick="openModal('<h3>Support</h3><p>Call 800-AIRBEE</p>')">Support</a>
+  <a onclick="openModal('<h3>Contact</h3><p>info@airbee.om</p>')">Contact Us</a>
+  <a onclick="openModal('<h3>About</h3><p>Oman\'s First Drone Delivery</p>')">About Us</a>
+</footer>
+
+</body>
+</html>

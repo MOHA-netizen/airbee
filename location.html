@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AIRBEE – Delivery Location</title>
+
+<link
+  rel="stylesheet"
+  href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+/>
+
+<style>
+body{margin:0;font-family:sans-serif;background:#f4f4f4;min-height:100vh;display:flex;flex-direction:column}
+header{background:#ffcc00;padding:12px 20px;display:flex;align-items:center;gap:10px}
+header img{height:40px;border-radius:50%;background:#fff;padding:2px}
+header .name{font-size:22px;font-weight:800}
+main{flex:1;padding:15px}
+.card{background:#fff;padding:15px;border-radius:15px;box-shadow:0 5px 15px rgba(0,0,0,0.1);max-width:500px;margin:auto}
+#map{height:320px;border-radius:12px}
+.btn{width:100%;background:#ffcc00;border:none;padding:12px;border-radius:10px;font-weight:bold;font-size:16px;cursor:pointer;margin-top:10px}
+.info{text-align:center;color:green;font-size:13px;margin-top:8px}
+</style>
+</head>
+
+<body>
+
+<header>
+  <img src="logo.png">
+  <div class="name">AIRBEE</div>
+</header>
+
+<main>
+  <div class="card">
+    <h2 style="text-align:center">Select Delivery Location</h2>
+    <p style="text-align:center;color:#555">Tap on map to choose location</p>
+
+    <div id="map"></div>
+
+    <button class="btn" onclick="saveLocation()">Confirm Location</button>
+    <div id="info" class="info"></div>
+  </div>
+</main>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script>
+let map = L.map('map').setView([23.5880, 58.3829], 13); // Muscat
+
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+  maxZoom: 19,
+}).addTo(map);
+
+let marker = L.marker([23.5880, 58.3829], {draggable:true}).addTo(map);
+let selected = {lat:23.5880, lng:58.3829};
+
+map.on('click', function(e){
+  marker.setLatLng(e.latlng);
+  selected = {lat:e.latlng.lat, lng:e.latlng.lng};
+});
+
+marker.on('dragend', function(e){
+  let p = e.target.getLatLng();
+  selected = {lat:p.lat, lng:p.lng};
+});
+
+function saveLocation(){
+  localStorage.setItem(
+    "deliveryLocation",
+    selected.lat.toFixed(5)+","+selected.lng.toFixed(5)
+  );
+
+  document.getElementById("info").innerText = "Location saved ✔";
+
+  setTimeout(()=>{
+    window.location.href="success.html";
+  },800);
+}
+</script>
+
+</body>
+</html>
